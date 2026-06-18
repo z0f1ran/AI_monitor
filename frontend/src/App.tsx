@@ -7,6 +7,7 @@ import {
   fetchNews,
   fetchNewsTags,
   fetchOrders,
+  fetchSymbolInfo,
   fetchSymbols,
   fetchTicker,
   placeMarketOrder,
@@ -78,8 +79,15 @@ function App() {
   const [analysisTime, setAnalysisTime] = useState<string | null>(null)
   const [isAiLoading, setIsAiLoading] = useState(false)
   const [error, setError] = useState('')
+  const [minOrderAmt, setMinOrderAmt] = useState(1)
 
   const portfolioTotal = useMemo(() => assets.reduce((sum, item) => sum + item.usd_value, 0), [assets])
+
+  useEffect(() => {
+    fetchSymbolInfo(symbol)
+      .then((info) => setMinOrderAmt(info.minOrderAmt))
+      .catch(() => setMinOrderAmt(1))
+  }, [symbol])
 
   const loadMarket = useCallback(async () => {
     try {
@@ -167,8 +175,9 @@ function App() {
     try {
       await placeMarketOrder(symbol, side, orderQty)
       await loadMarket()
-    } catch {
-      setError('Не удалось отправить ордер')
+    } catch (err: unknown) {
+      const detail = (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail
+      setError(detail ?? 'Не удалось отправить ордер')
     }
   }
 
@@ -220,7 +229,7 @@ function App() {
           <MarketChartPanel symbols={symbols} symbol={symbol} interval={interval} ticker={ticker} candles={candles} onSymbolChange={setSymbol} onIntervalChange={setInterval} />
         </div>
         <div key="orders">
-          <OrdersPanel orders={orders} orderQty={orderQty} setOrderQty={setOrderQty} onBuy={() => void submitOrder('Buy')} onSell={() => void submitOrder('Sell')} price={ticker ? ticker.last_price : null} />
+          <OrdersPanel orders={orders} orderQty={orderQty} setOrderQty={setOrderQty} onBuy={() => void submitOrder('Buy')} onSell={() => void submitOrder('Sell')} price={ticker ? ticker.last_price : null} minOrderAmt={minOrderAmt} />
         </div>
         <div key="news">
           <NewsPanel news={news} tags={tags} activeTag={activeTag} onTagChange={setActiveTag} />

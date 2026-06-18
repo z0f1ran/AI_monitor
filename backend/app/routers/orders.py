@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, HTTPException, Query
 
 from app.schemas import MarketOrderRequest, OrderView
 from app.services.bybit_service import BybitService
@@ -9,12 +9,15 @@ service = BybitService()
 
 @router.post("/market")
 async def place_market_order(payload: MarketOrderRequest):
-    result = await service.place_market_order(
-        symbol=payload.symbol,
-        side=payload.side,
-        qty=payload.qty,
-        market_unit=payload.market_unit,
-    )
+    try:
+        result = await service.place_market_order(
+            symbol=payload.symbol,
+            side=payload.side,
+            qty=payload.qty,
+            market_unit=payload.market_unit,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     return {"ok": True, "result": result.get("result", {})}
 
 

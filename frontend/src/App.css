@@ -325,6 +325,14 @@ input {
 .order-usd-equiv strong {
   color: #e8eaf0;
 }
+.order-usd-equiv.order-usd-warn {
+  color: #f0a040;
+  border: 1px solid #7a4a10;
+  background: #1e1408;
+}
+.order-usd-equiv.order-usd-warn strong {
+  color: #f0a040;
+}
 
 .btn {
   border: 1px solid #2b3449;
@@ -502,6 +510,28 @@ input {
   color: #d6e1f4;
 }
 
+.trade-signal-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.03em;
+}
+
+.hold-target {
+  font-weight: 400;
+  font-size: 12px;
+  color: inherit;
+  opacity: 0.85;
+}
+
+.hold-target strong {
+  font-weight: 700;
+}
+
 .key-levels {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -602,11 +632,8 @@ input {
 }
 
 .indicator-tooltip {
-  position: absolute;
-  right: 0;
-  top: 20px;
   width: 260px;
-  max-width: min(70vw, 260px);
+  max-width: calc(100vw - 20px);
   padding: 8px 10px;
   border-radius: 8px;
   border: 1px solid #31415d;
@@ -614,16 +641,9 @@ input {
   color: #dce7fb;
   font-size: 12px;
   line-height: 1.35;
-  opacity: 0;
   pointer-events: none;
-  transform: translateY(6px);
-  transition: opacity 120ms ease, transform 120ms ease;
-  z-index: 20;
-}
-
-.indicator-info:hover .indicator-tooltip {
-  opacity: 1;
-  transform: translateY(0);
+  z-index: 9999;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.5);
 }
 
 .indicator-toggles {

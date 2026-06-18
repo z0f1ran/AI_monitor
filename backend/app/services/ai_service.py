@@ -108,6 +108,8 @@ def _local_fallback(stats: dict[str, Any], news_texts: list[str]) -> AiAnalyzeRe
         confidence=round(score, 2),
         summary=summary,
         key_levels=[round(stats["support"], 2), round(mean_price, 2), round(stats["resistance"], 2)],
+        trade_signal="buy" if trend == "bullish" else "sell" if trend == "bearish" else "wait",
+        hold_target=round(stats["resistance"], 2) if trend == "bullish" else round(stats["support"], 2) if trend == "bearish" else None,
     )
 
 
@@ -124,7 +126,8 @@ async def _call_openrouter(stats: dict[str, Any], news_texts: list[str]) -> AiAn
         f"Последние новости (Telegram):\n{news_block}\n\n"
         "Ответ строго в JSON без markdown:\n"
         '{"trend": "bullish"|"bearish"|"neutral", "confidence": 0.0-1.0, '
-        '"summary": "<1-3 предложения на русском>", "key_levels": [support, mean, resistance]}'
+        '"summary": "<2-4 предложения на русском>", "key_levels": [support, mean, resistance], '
+        '"trade_signal": "buy"|"sell"|"wait", "hold_target": <целевая цена числом если buy/sell, иначе null}'
     )
     headers = {
         "Authorization": f"Bearer {settings.openrouter_api_key}",
@@ -150,6 +153,8 @@ async def _call_openrouter(stats: dict[str, Any], news_texts: list[str]) -> AiAn
         confidence=float(data.get("confidence", 0.5)),
         summary=str(data.get("summary", "")),
         key_levels=[float(v) for v in data.get("key_levels", [])],
+        trade_signal=str(data.get("trade_signal", "wait")),
+        hold_target=float(data["hold_target"]) if data.get("hold_target") is not None else None,
     )
 
 

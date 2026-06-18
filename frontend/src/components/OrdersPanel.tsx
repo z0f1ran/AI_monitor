@@ -8,9 +8,13 @@ type OrdersPanelProps = {
   orderQty: number
   setOrderQty: (value: number) => void
   price: number | null
+  minOrderAmt: number
 }
 
-export function OrdersPanel({ orders, onBuy, onSell, orderQty, setOrderQty, price }: OrdersPanelProps) {
+export function OrdersPanel({ orders, onBuy, onSell, orderQty, setOrderQty, price, minOrderAmt }: OrdersPanelProps) {
+  const usdValue = price !== null && price > 0 ? orderQty * price : null
+  const belowMin = usdValue !== null && usdValue < minOrderAmt
+
   return (
     <Panel title="Заявки" subtitle="Рыночные buy/sell + история" className="panel-orders">
       <div className="trade-actions">
@@ -21,16 +25,19 @@ export function OrdersPanel({ orders, onBuy, onSell, orderQty, setOrderQty, pric
           value={orderQty}
           onChange={(event) => setOrderQty(Number(event.target.value))}
         />
-        <button className="btn buy" onClick={onBuy}>
+        <button className="btn buy" onClick={onBuy} disabled={belowMin}>
           Buy
         </button>
-        <button className="btn sell" onClick={onSell}>
+        <button className="btn sell" onClick={onSell} disabled={belowMin}>
           Sell
         </button>
       </div>
-      {price !== null && price > 0 && (
-        <div className="order-usd-equiv">
-          ≈ <strong>{(orderQty * price).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong> USD
+      {usdValue !== null && (
+        <div className={`order-usd-equiv${belowMin ? ' order-usd-warn' : ''}`}>
+          {belowMin
+            ? <>⚠ минимум ${minOrderAmt} &nbsp;·&nbsp; сейчас ≈ <strong>{usdValue.toFixed(4)}</strong> USD</>
+            : <>≈ <strong>{usdValue.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong> USD</>
+          }
         </div>
       )}
 

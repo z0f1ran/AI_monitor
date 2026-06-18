@@ -64,6 +64,20 @@ class BybitService:
         unique = sorted(set(symbols))
         return unique
 
+    async def get_symbol_info(self, symbol: str) -> dict[str, Any]:
+        params = {"category": "spot", "symbol": symbol.upper()}
+        payload = await self._public_get("/v5/market/instruments-info", params)
+        items = payload.get("result", {}).get("list", [])
+        if not items:
+            raise ValueError(f"Symbol {symbol} not found")
+        item = items[0]
+        lot = item.get("lotSizeFilter", {})
+        return {
+            "minOrderAmt": float(lot.get("minOrderAmt", 1)),
+            "minQty": float(lot.get("minOrderQty", 0)),
+            "qtyStep": float(lot.get("basePrecision", 0.00001)),
+        }
+
     async def place_market_order(self, symbol: str, side: str, qty: float, market_unit: str | None = None) -> dict[str, Any]:
         body: dict[str, Any] = {
             "category": "spot",

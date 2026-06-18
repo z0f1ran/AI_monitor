@@ -54,4 +54,6 @@ export type AiAnalyzeResponse = {
   confidence: number
   summary: string
   key_levels: number[]
+  trade_signal: string
+  hold_target: number | null
 }

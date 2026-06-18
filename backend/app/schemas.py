@@ -74,3 +74,5 @@ class AiAnalyzeResponse(BaseModel):
     confidence: float
     summary: str
     key_levels: list[float]
+    trade_signal: str = "wait"          # buy | sell | wait
+    hold_target: float | None = None    # target price if buy/sell

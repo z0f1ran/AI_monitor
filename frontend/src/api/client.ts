@@ -39,6 +39,11 @@ export async function placeMarketOrder(symbol: string, side: 'Buy' | 'Sell', qty
   return response.data
 }
 
+export async function fetchSymbolInfo(symbol: string): Promise<{ minOrderAmt: number; minQty: number; qtyStep: number }> {
+  const response = await api.get('/api/market/symbol-info', { params: { symbol } })
+  return response.data
+}
+
 export async function fetchNews(limit = 100, tag?: string): Promise<NewsView[]> {
   const response = await api.get<NewsView[]>('/api/news', {
     params: tag ? { limit, tag } : { limit },

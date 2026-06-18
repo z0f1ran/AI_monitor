@@ -45,3 +45,8 @@ async def get_ticker(symbol: str = Query(default="BTCUSDT")):
 @router.get("/symbols", response_model=list[str])
 async def get_symbols():
     return await service.get_spot_symbols()
+
+
+@router.get("/symbol-info")
+async def get_symbol_info(symbol: str = Query(default="BTCUSDT")):
+    return await service.get_symbol_info(symbol=symbol)

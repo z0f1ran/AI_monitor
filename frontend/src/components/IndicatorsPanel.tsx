@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { Candle, Ticker } from '../types'
 import { Panel } from './Panel'
 
@@ -166,10 +167,37 @@ type InfoBadgeProps = {
 }
 
 function InfoBadge({ text }: InfoBadgeProps) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const [tipPos, setTipPos] = useState<{ left: number; top: number } | null>(null)
+
+  function showTip() {
+    if (!ref.current) return
+    const rect = ref.current.getBoundingClientRect()
+    setTipPos({
+      left: Math.min(rect.left, window.innerWidth - 270),
+      top: rect.bottom + 6,
+    })
+  }
+
   return (
-    <span className="indicator-info" role="img" aria-label="indicator description">
+    <span
+      ref={ref}
+      className="indicator-info"
+      onMouseEnter={showTip}
+      onMouseLeave={() => setTipPos(null)}
+      role="img"
+      aria-label="indicator description"
+    >
       ?
-      <span className="indicator-tooltip">{text}</span>
+      {tipPos && createPortal(
+        <span
+          className="indicator-tooltip"
+          style={{ position: 'fixed', left: tipPos.left, top: tipPos.top }}
+        >
+          {text}
+        </span>,
+        document.body
+      )}
     </span>
   )
 }

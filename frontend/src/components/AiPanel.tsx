@@ -1,3 +1,9 @@
+const SIGNAL_CONFIG = {
+  buy:  { label: '✅ ВХОДИТЬ — ПОКУПАТЬ', color: '#6ee7b7', bg: 'rgba(110,231,183,0.10)' },
+  sell: { label: '🔴 ВХОДИТЬ — ПРОДАВАТЬ', color: '#f87171', bg: 'rgba(248,113,113,0.10)' },
+  wait: { label: '⏸ ЖДАТЬ — НЕ ВХОДИТЬ', color: '#94a3b8', bg: 'rgba(148,163,184,0.08)' },
+} as const
+
 import type { AiAnalyzeResponse } from '../types'
 import { Panel } from './Panel'
 
@@ -18,6 +24,9 @@ export function AiPanel({ analysis, isLoading, analysisTime, onRun }: AiPanelPro
   const trend = analysis ? (TREND_CONFIG[analysis.trend as keyof typeof TREND_CONFIG] ?? TREND_CONFIG.neutral) : null
   const pct = analysis ? Math.round(analysis.confidence * 100) : 0
   const [support, target, resistance] = analysis?.key_levels ?? []
+  const sig = analysis
+    ? (SIGNAL_CONFIG[analysis.trade_signal as keyof typeof SIGNAL_CONFIG] ?? SIGNAL_CONFIG.wait)
+    : null
 
   return (
     <Panel title="Нейросеть" subtitle={analysisTime ? `Обновлено: ${analysisTime}` : 'Аналитика + прогноз'} className="panel-ai">
@@ -42,6 +51,16 @@ export function AiPanel({ analysis, isLoading, analysisTime, onRun }: AiPanelPro
           </div>
 
           <p className="ai-summary">{analysis.summary}</p>
+
+          <div className="trade-signal-box" style={{ color: sig?.color, background: sig?.bg }}>
+            {sig?.label}
+            {analysis.hold_target != null && (
+              <span className="hold-target">
+                {analysis.trade_signal === 'buy' ? 'Держать до' : 'Цель'}: <strong>{analysis.hold_target.toFixed(4)}</strong>
+              </span>
+            )}
+          </div>
+
 
           {support !== undefined && (
             <div className="key-levels">
